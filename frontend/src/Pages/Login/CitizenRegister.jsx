@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import './CitizenRegister.css'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Citizen_Login, Citizen_Register } from '../../helper/frontend_urlHepler'
 import { post } from '../../helper/apiHelper'
 import { UserRegister } from '../../helper/urlHelper'
+import { toast } from 'sonner'
 
 const initialValues = {
   fullName: '',
@@ -15,6 +16,7 @@ const initialValues = {
 }
 
 const CitizenRegister = () => {
+  const navigate=useNavigate("")
   const [values, setValues] = useState(initialValues)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
@@ -67,11 +69,13 @@ const handleSubmit = async (event) => {
 
   try {
     const response = await post(UserRegister, payload);
-
-    console.log('Registration response:', response);
-
+    if(response?.message =="Registration Successful"){
+      toast.success("Resgiteration successfull")
+      navigate(Citizen_Login)
+    }
   } 
  catch (err) {
+  toast.error(err)
   console.error("Registration error:", err);
   setError(err.message);
 }
