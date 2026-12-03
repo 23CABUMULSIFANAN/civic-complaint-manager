@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import './CitizenLogin.css'
+import { Link } from 'react-router-dom'
+import { Citizen_Register } from '../../helper/frontend_urlHepler'
 
 const CitizenLogin = () => {
   const [showPassword, setShowPassword] = useState(false)
@@ -48,7 +50,7 @@ const CitizenLogin = () => {
             </div>
             <button className="submit-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
           </form>
-          <p className="register-prompt">New to CleanStreet? <a href="/register">Create an account</a></p>
+          <p className="register-prompt">New to CleanStreet? <Link to={Citizen_Register}>Create an account</Link></p>
           <div className="secure-note"><span aria-hidden="true">⌁</span> Your information is secure and private</div>
         </div>
       </section>

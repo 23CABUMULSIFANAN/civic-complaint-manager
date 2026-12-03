@@ -1,0 +1,1 @@
+export const UserRegister ="/register/"

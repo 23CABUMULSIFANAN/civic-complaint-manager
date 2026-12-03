@@ -1,0 +1,5 @@
+export const Citizen_Register ="/user/registration"
+export const Citizen_Login ="/user/login"
+export const Citizen_AdminLogin ="/admin/login"
+export const Citizen_StaffLogin ="/staff/login"
+export const Citizen_Dashboard = "/user/dashboard"

@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import './CitizenRegister.css'
+import { Link } from 'react-router-dom'
+import { Citizen_Login, Citizen_Register } from '../../helper/frontend_urlHepler'
+import { post } from '../../helper/apiHelper'
+import { UserRegister } from '../../helper/urlHelper'
 
 const initialValues = {
   fullName: '',
@@ -22,26 +26,57 @@ const CitizenRegister = () => {
     setError('')
   }
 
-  const handleSubmit = (event) => {
-    event.preventDefault()
-    if (!values.fullName || !values.email || !values.phone || !values.password || !values.confirmPassword) {
-      setError('Please complete all fields.')
-      return
-    }
-    if (values.password.length < 8) {
-      setError('Your password must be at least 8 characters.')
-      return
-    }
-    if (values.password !== values.confirmPassword) {
-      setError('Passwords do not match.')
-      return
-    }
-    if (!values.terms) {
-      setError('Please agree to the Terms and Privacy Policy.')
-      return
-    }
-    setError('Your details are ready. Account creation will be available soon.')
+
+const handleSubmit = async (event) => {
+  event.preventDefault();
+  setError('');
+
+  if (
+    !values.fullName ||
+    !values.email ||
+    !values.phone ||
+    !values.password ||
+    !values.confirmPassword
+  ) {
+    setError('Please complete all fields.');
+    return;
   }
+
+  if (values.password.length < 8) {
+    setError('Your password must be at least 8 characters.');
+    return;
+  }
+
+  if (values.password !== values.confirmPassword) {
+    setError('Passwords do not match.');
+    return;
+  }
+
+  if (!values.terms) {
+    setError('Please agree to the Terms and Privacy Policy.');
+    return;
+  }
+
+  const payload = {
+    fullName: values.fullName,
+    email: values.email,
+    phone: values.phone,
+    password: values.password,
+    confirm_password: values.confirmPassword,
+  };
+
+  try {
+    const response = await post(UserRegister, payload);
+
+    console.log('Registration response:', response);
+
+  } 
+ catch (err) {
+  console.error("Registration error:", err);
+  setError(err.message);
+}
+};
+
 
   return (
     <main className="register-page">
@@ -63,10 +98,10 @@ const CitizenRegister = () => {
             <div className="register-field"><label htmlFor="password">Password</label><div className="register-password"><input id="password" name="password" type={showPassword ? 'text' : 'password'} value={values.password} onChange={handleChange} placeholder="At least 8 characters" autoComplete="new-password" /><button type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button></div></div>
             <div className="register-field"><label htmlFor="confirmPassword">Confirm Password</label><div className="register-password"><input id="confirmPassword" name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} value={values.confirmPassword} onChange={handleChange} placeholder="Repeat your password" autoComplete="new-password" /><button type="button" onClick={() => setShowConfirmPassword((current) => !current)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}>{showConfirmPassword ? 'Hide' : 'Show'}</button></div></div>
             <label className="terms-label"><input name="terms" type="checkbox" checked={values.terms} onChange={handleChange} /><span>I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
-            {error && <p className="register-message" role="status">{error}</p>}
+            {error && <p className="register-message" id="err" role="status" >{error}</p>}
             <button className="register-submit" type="submit">Create Account <span aria-hidden="true">→</span></button>
           </form>
-          <p className="signin-prompt">Already have an account? <a href="#sign-in">Sign In</a></p>
+          <p className="signin-prompt">Already have an account? <Link to={Citizen_Login}>Sign In</Link></p>
         </div>
       </section>
       <section className="register-visual" aria-labelledby="community-heading">

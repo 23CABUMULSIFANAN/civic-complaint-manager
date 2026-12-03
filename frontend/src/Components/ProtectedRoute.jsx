@@ -1,9 +1,15 @@
-import React from 'react'
+import { Navigate, Outlet } from 'react-router-dom'
+import { Citizen_Login } from '../helper/frontend_urlHepler'
+
 
 const ProtectedRoute = () => {
-  return (
-    <div>ProtectedRoute</div>
-  )
+  const token = localStorage.getItem('token')
+
+  if (!token) {
+    return <Navigate to={Citizen_Login} replace />
+  }
+
+  return <Outlet />
 }
 
 export default ProtectedRoute
