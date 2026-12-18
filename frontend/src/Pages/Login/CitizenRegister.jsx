@@ -66,18 +66,21 @@ const handleSubmit = async (event) => {
     password: values.password,
     confirm_password: values.confirmPassword,
   };
-
-  try {
-    const response = await post(UserRegister, payload);
-    if(response?.message =="Registration Successful"){
-      toast.success("Resgiteration successfull")
-      navigate(Citizen_Login)
-    }
-  } 
- catch (err) {
-  toast.error(err)
+try {
+  const response = await post(UserRegister, payload);
+  
+  if (response?.message?.toLowerCase() === "registration successful") {
+    toast.success("Registration successful!");
+    navigate(Citizen_Login);
+  } else {
+    // Handles cases where API returns 200 OK but with a different message
+    toast.error(response?.message || "Unexpected response from server.");
+  }
+} catch (err) {
   console.error("Registration error:", err);
-  setError(err.message);
+  const errorMessage = err?.response?.data?.message || err?.message || "Something went wrong";
+  toast.error(errorMessage);
+  setError(errorMessage);
 }
 };
 

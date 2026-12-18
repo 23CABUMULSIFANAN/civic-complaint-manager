@@ -23,7 +23,14 @@ class Complaint(models.Model):
         ("resolved", "Resolved"),
     ]
 
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="complaints"
+    )
+    assigned_to = models.ForeignKey(
+        User, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="assigned_complaints"
+    )
+    remarks = models.TextField(blank=True)
     title = models.CharField(max_length=300)
     description = models.CharField(max_length=500)
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
@@ -31,3 +38,5 @@ class Complaint(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
     location = models.CharField(max_length=150)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
