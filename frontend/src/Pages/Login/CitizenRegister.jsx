@@ -16,73 +16,77 @@ const initialValues = {
 }
 
 const CitizenRegister = () => {
-  const navigate=useNavigate("")
+  const navigate = useNavigate("")
   const [values, setValues] = useState(initialValues)
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target
     setValues((current) => ({ ...current, [name]: type === 'checkbox' ? checked : value }))
     setError('')
+    setFieldErrors((current) => ({ ...current, [name]: '' }))
   }
 
 
-const handleSubmit = async (event) => {
-  event.preventDefault();
-  setError('');
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setFieldErrors({})
 
-  if (
-    !values.fullName ||
-    !values.email ||
-    !values.phone ||
-    !values.password ||
-    !values.confirmPassword
-  ) {
-    setError('Please complete all fields.');
-    return;
-  }
+    const requiredFieldErrors = {
+      fullName: values.fullName.trim() ? '' : 'Enter full name.',
+      email: values.email.trim() ? '' : 'Enter email.',
+      phone: values.phone.trim() ? '' : 'Enter phone number.',
+      password: values.password ? '' : 'Enter password.',
+      confirmPassword: values.confirmPassword ? '' : 'Enter confirm password.',
+    }
+    if (Object.values(requiredFieldErrors).some(Boolean)) {
+      setFieldErrors(requiredFieldErrors)
+      return;
+    }
 
-  if (values.password.length < 8) {
-    setError('Your password must be at least 8 characters.');
-    return;
-  }
+    if (values.password.length < 8) {
+      setError('Your password must be at least 8 characters.');
+      return;
+    }
 
-  if (values.password !== values.confirmPassword) {
-    setError('Passwords do not match.');
-    return;
-  }
+    if (values.password !== values.confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
 
-  if (!values.terms) {
-    setError('Please agree to the Terms and Privacy Policy.');
-    return;
-  }
+    if (!values.terms) {
+      setError('Please agree to the Terms and Privacy Policy.');
+      return;
+    }
 
-  const payload = {
-    fullName: values.fullName,
-    email: values.email,
-    phone: values.phone,
-    password: values.password,
-    confirm_password: values.confirmPassword,
+    const payload = {
+      fullName: values.fullName,
+      email: values.email,
+      phone: values.phone,
+      password: values.password,
+      confirm_password: values.confirmPassword,
+    };
+    try {
+      const response = await post(UserRegister, payload);
+
+      if (response?.message?.toLowerCase() === "registration successful") {
+        toast.success("Registration successful!");
+        navigate(Citizen_Login);
+      } else {
+        // Handles cases where API returns 200 OK but with a different message
+        toast.error(response?.message || "Unexpected response from server.");
+      }
+    } catch (err) {
+      console.error("Registration error:", err);
+      const errorMessage = err?.response?.data?.message || err?.message || "Something went wrong";
+      toast.error(errorMessage);
+      setError(errorMessage);
+    }
   };
-try {
-  const response = await post(UserRegister, payload);
-  
-  if (response?.message?.toLowerCase() === "registration successful") {
-    toast.success("Registration successful!");
-    navigate(Citizen_Login);
-  } else {
-    // Handles cases where API returns 200 OK but with a different message
-    toast.error(response?.message || "Unexpected response from server.");
-  }
-} catch (err) {
-  console.error("Registration error:", err);
-  const errorMessage = err?.response?.data?.message || err?.message || "Something went wrong";
-  toast.error(errorMessage);
-  setError(errorMessage);
-}
-};
 
 
   return (
@@ -99,11 +103,11 @@ try {
             <p>Join us in making our streets cleaner and healthier.</p>
           </div>
           <form onSubmit={handleSubmit} noValidate>
-            <div className="register-field"><label htmlFor="fullName">Full Name</label><input id="fullName" name="fullName" value={values.fullName} onChange={handleChange} placeholder="Your full name" autoComplete="name" /></div>
-            <div className="register-field"><label htmlFor="email">Email Address</label><input id="email" name="email" type="email" value={values.email} onChange={handleChange} placeholder="you@example.com" autoComplete="email" /></div>
-            <div className="register-field"><label htmlFor="phone">Phone Number</label><input id="phone" name="phone" type="tel" value={values.phone} onChange={handleChange} placeholder="(555) 000-0000" autoComplete="tel" /></div>
-            <div className="register-field"><label htmlFor="password">Password</label><div className="register-password"><input id="password" name="password" type={showPassword ? 'text' : 'password'} value={values.password} onChange={handleChange} placeholder="At least 8 characters" autoComplete="new-password" /><button type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button></div></div>
-            <div className="register-field"><label htmlFor="confirmPassword">Confirm Password</label><div className="register-password"><input id="confirmPassword" name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} value={values.confirmPassword} onChange={handleChange} placeholder="Repeat your password" autoComplete="new-password" /><button type="button" onClick={() => setShowConfirmPassword((current) => !current)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}>{showConfirmPassword ? 'Hide' : 'Show'}</button></div></div>
+            <div className="register-field"><label htmlFor="fullName">Full Name</label><input id="fullName" name="fullName" value={values.fullName} onChange={handleChange} placeholder="Your full name" autoComplete="name" aria-invalid={Boolean(fieldErrors.fullName)} aria-describedby={fieldErrors.fullName ? 'fullName-error' : undefined} />{fieldErrors.fullName && <p className="register-message register-field-error" id="fullName-error" role="alert">{fieldErrors.fullName}</p>}</div>
+            <div className="register-field"><label htmlFor="email">Email Address</label><input id="email" name="email" type="email" value={values.email} onChange={handleChange} placeholder="you@example.com" autoComplete="email" aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'email-error' : undefined} />{fieldErrors.email && <p className="register-message register-field-error" id="email-error" role="alert">{fieldErrors.email}</p>}</div>
+            <div className="register-field"><label htmlFor="phone">Phone Number</label><input id="phone" name="phone" type="tel" value={values.phone} onChange={handleChange} placeholder="(555) 000-0000" autoComplete="tel" aria-invalid={Boolean(fieldErrors.phone)} aria-describedby={fieldErrors.phone ? 'phone-error' : undefined} />{fieldErrors.phone && <p className="register-message register-field-error" id="phone-error" role="alert">{fieldErrors.phone}</p>}</div>
+            <div className="register-field"><label htmlFor="password">Password</label><div className="register-password"><input id="password" name="password" type={showPassword ? 'text' : 'password'} value={values.password} onChange={handleChange} placeholder="At least 8 characters" autoComplete="new-password" aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? 'password-error' : undefined} /><button type="button" onClick={() => setShowPassword((current) => !current)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button></div>{fieldErrors.password && <p className="register-message register-field-error" id="password-error" role="alert">{fieldErrors.password}</p>}</div>
+            <div className="register-field"><label htmlFor="confirmPassword">Confirm Password</label><div className="register-password"><input id="confirmPassword" name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} value={values.confirmPassword} onChange={handleChange} placeholder="Repeat your password" autoComplete="new-password" aria-invalid={Boolean(fieldErrors.confirmPassword)} aria-describedby={fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined} /><button type="button" onClick={() => setShowConfirmPassword((current) => !current)} aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}>{showConfirmPassword ? 'Hide' : 'Show'}</button></div>{fieldErrors.confirmPassword && <p className="register-message register-field-error" id="confirmPassword-error" role="alert">{fieldErrors.confirmPassword}</p>}</div>
             <label className="terms-label"><input name="terms" type="checkbox" checked={values.terms} onChange={handleChange} /><span>I agree to the <a href="#terms">Terms</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
             {error && <p className="register-message" id="err" role="status" >{error}</p>}
             <button className="register-submit" type="submit">Create Account <span aria-hidden="true">→</span></button>

@@ -17,57 +17,55 @@ const CitizenLogin = () => {
   const [values, setValues] = useState(initialValues)
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleChange = (event) => {
     const { name, value } = event.target
     setValues((current) => ({ ...current, [name]: value }))
     setError('')
+    setFieldErrors((current) => ({ ...current, [name]: '' }))
   }
 
-  const handleSubmit = async (event) => {
-    event.preventDefault()
-    setError('')
+ const handleSubmit = async (event) => {
+  event.preventDefault()
+  setError('')
+  setFieldErrors({})
 
-    if (!values.email.trim() || !values.password) {
-      setError('Please enter both your email and password.')
-      return
-    }
-
-    const payload = {
-      email: values.email.trim(),
-      password: values.password,
-    }
-
-    setIsSubmitting(true)
-
-    try {
-      const response = await post(Login, payload)
-
-      if (response?.token || response?.message?.toLowerCase().includes('successful')) {
-        
-        if (response?.token) {
-          localStorage.setItem('token', response.token)
-        }
-
-        toast.success('Login successful!')
-      
-        navigate('/')
-      } else {
-        const msg = response?.message || 'Invalid email or password.'
-        setError(msg)
-        toast.error(msg)
-      }
-    } catch (err) {
-      console.error('Login error:', err)
-      const errorMessage =
-        err?.response?.data?.message || err?.message || 'Login failed. Please try again.'
-      setError(errorMessage)
-      toast.error(errorMessage)
-    } finally {
-      setIsSubmitting(false)
-    }
+  const requiredFieldErrors = {
+    email: values.email.trim() ? '' : 'Enter email.',
+    password: values.password ? '' : 'Enter password.',
   }
+  if (Object.values(requiredFieldErrors).some(Boolean)) {
+    setFieldErrors(requiredFieldErrors)
+    return
+  }
+
+  const payload = {
+    email: values.email.trim(),
+    password: values.password,
+    role: 'citizen',
+  }
+
+  setIsSubmitting(true)
+
+  try {
+    const response = await post(Login, payload)
+
+    localStorage.setItem('token', response.access)
+    localStorage.setItem('refresh', response.refresh)
+    localStorage.setItem('role', response.role)
+
+    toast.success(response.message || 'Login successful!')
+    navigate('/user/dashboard')
+  } catch (err) {
+    const msg = err.message || 'Login failed. Please try again.'
+    setError(msg)
+    toast.error(msg)
+  } finally {
+    setIsSubmitting(false)
+  }
+}
 
   return (
     <main className="login-page">
@@ -135,7 +133,14 @@ const CitizenLogin = () => {
               onChange={handleChange}
               placeholder="you@example.com"
               autoComplete="email"
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? 'email-error' : undefined}
             />
+            {fieldErrors.email && (
+              <p className="login-field-error" id="email-error" role="alert">
+                {fieldErrors.email}
+              </p>
+            )}
 
             <div className="password-label">
               <label htmlFor="password">Password</label>
@@ -151,6 +156,8 @@ const CitizenLogin = () => {
                 onChange={handleChange}
                 placeholder="Enter your password"
                 autoComplete="current-password"
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'password-error' : undefined}
               />
               <button
                 type="button"
@@ -161,6 +168,11 @@ const CitizenLogin = () => {
                 {showPassword ? 'Hide' : 'Show'}
               </button>
             </div>
+            {fieldErrors.password && (
+              <p className="login-field-error" id="password-error" role="alert">
+                {fieldErrors.password}
+              </p>
+            )}
 
             {error && (
               <p className="login-message" role="status">

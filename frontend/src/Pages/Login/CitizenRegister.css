@@ -5,3 +5,11 @@
 #err{
     color: red;
 }
+.register-field-error{
+    margin: 4px 0 0;
+}
+.register-form-panel{order:1}
+.register-visual{order:0}
+@media(max-width:760px){
+    .register-page{display:flex;flex-direction:column}
+}

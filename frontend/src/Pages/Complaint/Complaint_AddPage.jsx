@@ -3,6 +3,7 @@ import { Complaint_Create, Complaint_Dropdown } from '../../helper/urlHelper';
 import axios from 'axios';
 import Select from 'react-select'; // 
 import { toast } from 'sonner';
+import { get, post } from '../../helper/apiHelper';
 const Complaint_AddPage = ({ onSubmitSuccess }) => {
   const [formData, setFormData] = useState({
     title: '',
@@ -39,11 +40,11 @@ const Complaint_AddPage = ({ onSubmitSuccess }) => {
   };
   const fetchDropdown = async()=>{
     try{
-      const res = await axios.get(Complaint_Dropdown)
+      const res = await get(Complaint_Dropdown)
  
-      const category = res?.data?.categories || []
+      const category = res?.categories || []
       setCategories(category)
-      const priority = res?.data?.priorities || []
+      const priority = res?.priorities || []
       setPriority(priority)
     }
     catch(error){
@@ -85,11 +86,11 @@ const Complaint_AddPage = ({ onSubmitSuccess }) => {
     e.preventDefault();
 try {
   const payload = { ...formData, photo };
-  const response = await axios.post(Complaint_Create, payload);
+  const response = await post(Complaint_Create, payload);
 
-  if (response.data?.message === "Complaint Created Successfully!") {
-    toast.success(response.data.message);
-    onSubmitSuccess?.(response.data.data || payload);
+  if (response?.message === "Complaint Created Successfully!") {
+    toast.success(response.message);
+    onSubmitSuccess?.(response.data || payload);
   } else {
     toast.error("Error while Storing");
   }

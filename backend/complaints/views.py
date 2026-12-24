@@ -13,8 +13,8 @@ def get_temp_user(request):
 
 
 @api_view(['POST'])
-# @permission_classes([IsAuthenticated, IsCitizen])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated, IsCitizen])
+# @permission_classes([AllowAny])
 def create_complaint(request):
     user = get_temp_user(request)
     if not user:
@@ -38,8 +38,8 @@ def create_complaint(request):
         status=status.HTTP_400_BAD_REQUEST
     )
 @api_view(['GET'])
-# @permission_classes([IsAuthenticated, IsCitizen])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated, IsCitizen])
+# @permission_classes([AllowAny])
 def my_complaints(request):
     user = get_temp_user(request)
     complaint =Complaint.objects.filter(user=user)
@@ -50,8 +50,8 @@ def my_complaints(request):
     )
 from django.shortcuts import get_object_or_404
 @api_view(["GET"])
-# @permission_classes([IsAuthenticated,IsCitizen])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated,IsCitizen])            
+# @permission_classes([AllowAny])
 def complaint_detail(request,pk):
     complaint = get_object_or_404(Complaint,pk=pk,user= request.user)
     serializer = ComplaintSerializer(complaint)
@@ -59,7 +59,7 @@ def complaint_detail(request,pk):
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])
+# @permission_classes([AllowAny])
 def complaint_choices(request):
     categories = [{"value": k, "label": v} for k, v in Complaint.CATEGORY_CHOICES]
     priorities = [{"value": k, "label": v} for k, v in Complaint.PRIORITY_CHOICES]

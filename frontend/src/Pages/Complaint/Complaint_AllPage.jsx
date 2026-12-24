@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { get } from '../../helper/apiHelper'
+import { Complaint_All } from '../../helper/urlHelper'
 
 const STATUS_LABEL = { pending: 'Pending', in_progress: 'In Progress', resolved: 'Resolved' }
 const PRIORITY_LABEL = { low: 'Low', medium: 'Medium', high: 'High' }
@@ -22,22 +24,6 @@ const Complaint_AllPage = () => {
   const [status, setStatus] = useState('all')
   const [category, setCategory] = useState('all')
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/complaints/my_complaints/`, {
-          headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
-        })
-        if (!res.ok) throw new Error('Could not load complaints')
-        setComplaints(await res.json())
-      } catch (err) {
-        setError(err.message)
-      } finally {
-        setLoading(false)
-      }
-    }
-    load()
-  }, [])
 
   const counts = useMemo(
     () => ({
@@ -59,6 +45,23 @@ const Complaint_AllPage = () => {
     )
   }, [complaints, search, status, category])
 
+const fetchAllComplaints = async()=>{
+  try{
+    setLoading(true)
+    const response = await get(Complaint_All)
+    console.log("response",response)
+    setComplaints(response)
+  }
+  catch(error){
+    console.log("error",error)
+  }
+  finally{
+    setLoading(false)
+  }
+}
+useEffect(()=>{
+  fetchAllComplaints()
+},[])
   return (
     <main className="ca-page">
       <header className="ca-header">
@@ -128,9 +131,10 @@ const Complaint_AllPage = () => {
               {!loading && !error && visible.length === 0 && (
                 <tr><td colSpan="8" className="ca-empty">No complaints found.</td></tr>
               )}
-              {visible.map((c) => (
+            
+              {complaints.map((c,index) => (
                 <tr key={c.id}>
-                  <td className="id">#{c.id}</td>
+                  <td className="id">#{index+1}</td>
                   <td className="title">
                     <strong>{c.title}</strong>
                     <span>{c.description}</span>
